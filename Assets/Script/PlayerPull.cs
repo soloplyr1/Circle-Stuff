@@ -19,6 +19,14 @@ public class PlayerPull : MonoBehaviour
     public float dotEndScale = 0.08f;       // Ukuran titik di ujung lintasan
     public Color dotColor = Color.white;
 
+    [Header("Sistem Kombo & Teks Skor Melayang")]
+    public TMP_Text comboText;
+    public GameObject floatingScorePrefab;
+    public Color redEnemyScoreColor = new Color(1f, 0.35f, 0.35f, 1f);
+    public Color purpleEnemyScoreColor = new Color(0.82f, 0.42f, 1f, 1f);
+    public bool resetComboOnGround = true;  // Reset kombo saat menyentuh Ground
+    public float comboTimeout = 0f;         // Isi > 0 (detik) jika ingin kombo juga reset karena terlalu lama
+
     [Header("Slow Motion & Juice / Stamina Bar")]
     public float slowMoScale = 0.15f;
     public float maxJuice = 100f;
@@ -42,6 +50,8 @@ public class PlayerPull : MonoBehaviour
     public GameObject deathUI;
     public GameObject winUI;
     public int CurrentScore => score;
+    public int CurrentCombo => comboCount;
+    public float CurrentMultiplier => GetComboMultiplier();
     public GameObject deathParticlePrefab;
 
     private Rigidbody2D rb;
@@ -62,6 +72,8 @@ public class PlayerPull : MonoBehaviour
     private Vector3 baseVisualScale = Vector3.one;
     private float defaultFixedDeltaTime;
     private int score = 0;
+    private int comboCount = 0;
+    private float comboTimer = 0f;
 
     void Start()
     {
@@ -101,6 +113,7 @@ public class PlayerPull : MonoBehaviour
         }
 
         UpdateScoreUI();
+        UpdateComboUI();
     }
 
     void OnDestroy()
@@ -122,6 +135,16 @@ public class PlayerPull : MonoBehaviour
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
             }
             return;
+        }
+
+        // Opsional: reset kombo jika comboTimeout diisi lebih dari 0 detik
+        if (comboTimeout > 0f && comboCount > 0)
+        {
+            comboTimer -= Time.deltaTime;
+            if (comboTimer <= 0f)
+            {
+                ResetCombo();
+            }
         }
 
         // Pengurangan bar sedikit demi sedikit saat tidak sedang membidik
@@ -279,7 +302,6 @@ public class PlayerPull : MonoBehaviour
             trajectoryDots[i] = dot.transform;
             trajectoryRenderers[i] = dot.GetComponent<SpriteRenderer>();
 
-            // Ukuran dan transparansi mengecil halus dari pangkal ke ujung
             float ratio = trajectoryDotCount > 1 ? (float)i / (trajectoryDotCount - 1) : 0f;
             float scale = Mathf.Lerp(dotStartScale, dotEndScale, ratio);
             trajectoryDots[i].localScale = Vector3.one * scale;
@@ -299,7 +321,6 @@ public class PlayerPull : MonoBehaviour
     {
         if (trajectoryDots == null) return;
 
-        // Sembunyikan titik jika tarikan masih terlalu pendek untuk meluncur
         if (pullVector.magnitude <= 0.2f)
         {
             SetTrajectoryVisible(false);
@@ -333,12 +354,58 @@ public class PlayerPull : MonoBehaviour
         }
     }
 
-    public void OnHitTarget(int points, float juiceReward, float upwardBoost)
+    public float GetComboMultiplier()
     {
-        score += points;
+        if (comboCount >= 50) return 2.0f;
+        if (comboCount >= 30) return 1.5f;
+        if (comboCount >= 10) return 1.25f;
+        return 1.0f;
+    }
+
+    void ApplyKillComboAndPopup(int basePoints, Color popupColor, Vector3? popupPos)
+    {
+        comboCount++;
+        comboTimer = comboTimeout;
+
+        float multiplier = GetComboMultiplier();
+        int finalPoints = Mathf.RoundToInt(basePoints * multiplier);
+
+        score += finalPoints;
+        UpdateScoreUI();
+        UpdateComboUI();
+
+        Vector3 spawnPosition = popupPos ?? transform.position;
+        spawnPosition.z = 0f;
+        SpawnFloatingScore(spawnPosition, finalPoints, multiplier, popupColor);
+    }
+
+    void SpawnFloatingScore(Vector3 spawnPos, int finalPoints, float multiplier, Color color)
+    {
+        if (floatingScorePrefab == null) return;
+
+        GameObject obj = Instantiate(floatingScorePrefab, spawnPos, Quaternion.identity);
+        FloatingScoreText popup = obj.GetComponent<FloatingScoreText>();
+        if (popup != null)
+        {
+            popup.Setup(finalPoints, multiplier, color);
+        }
+    }
+
+    public void ResetCombo()
+    {
+        if (comboCount == 0) return;
+
+        comboCount = 0;
+        comboTimer = 0f;
+        UpdateComboUI();
+    }
+
+    public void OnHitTarget(int points, float juiceReward, float upwardBoost, Vector3? popupPos = null)
+    {
+        ApplyKillComboAndPopup(points, redEnemyScoreColor, popupPos);
+
         currentJuice = Mathf.Min(maxJuice, currentJuice + juiceReward);
         canJump = true;
-        UpdateScoreUI();
         UpdateJuiceUI();
 
         AudioManager.Instance?.PlayKill();
@@ -350,12 +417,12 @@ public class PlayerPull : MonoBehaviour
         }
     }
 
-    public void OnHitPurpleTarget(int points, float juiceReward, float randomBoostSpeed)
+    public void OnHitPurpleTarget(int points, float juiceReward, float randomBoostSpeed, Vector3? popupPos = null)
     {
-        score += points;
+        ApplyKillComboAndPopup(points, purpleEnemyScoreColor, popupPos);
+
         currentJuice = Mathf.Min(maxJuice, currentJuice + juiceReward);
         canJump = true;
-        UpdateScoreUI();
         UpdateJuiceUI();
 
         AudioManager.Instance?.PlayPurpleKill();
@@ -383,6 +450,7 @@ public class PlayerPull : MonoBehaviour
 
         isDead = true;
         deathTime = Time.unscaledTime;
+        ResetCombo();
         CancelDrag();
 
         if (hazardType == HazardType.Lava)
@@ -414,7 +482,7 @@ public class PlayerPull : MonoBehaviour
     {
         if (isDead) return;
 
-        isDead = true; // Menghentikan input tarik & drain stamina
+        isDead = true;
         deathTime = Time.unscaledTime;
         CancelDrag();
 
@@ -443,6 +511,36 @@ public class PlayerPull : MonoBehaviour
         }
     }
 
+    void UpdateComboUI()
+    {
+        if (comboText == null) return;
+
+        if (comboCount <= 0)
+        {
+            comboText.text = "";
+            return;
+        }
+
+        float mult = GetComboMultiplier();
+        if (mult > 1f)
+        {
+            comboText.text = $"Combo {comboCount}  (x{mult:0.##})";
+        }
+        else
+        {
+            comboText.text = $"Combo {comboCount}";
+        }
+
+        if (comboCount >= 50)
+            comboText.color = new Color(1f, 0.35f, 0.2f, 1f);
+        else if (comboCount >= 30)
+            comboText.color = new Color(1f, 0.65f, 0.15f, 1f);
+        else if (comboCount >= 10)
+            comboText.color = new Color(1f, 0.92f, 0.25f, 1f);
+        else
+            comboText.color = Color.white;
+    }
+
     void OnCollisionEnter2D(Collision2D collision)
     {
         if (collision.gameObject.CompareTag("Ground"))
@@ -451,6 +549,10 @@ public class PlayerPull : MonoBehaviour
             if (Time.time - lastLaunchTime > 0.15f)
             {
                 canJump = true;
+                if (resetComboOnGround)
+                {
+                    ResetCombo();
+                }
             }
         }
     }
