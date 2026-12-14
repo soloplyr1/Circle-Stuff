@@ -285,6 +285,16 @@ public class PlayerPull : MonoBehaviour
         rb.linearVelocity = randomDir * randomBoostSpeed;
     }
 
+    public void OnBossBounce(Vector2 newVelocity, float juiceDelta)
+    {
+        if (isDead) return;
+
+        rb.linearVelocity = newVelocity;
+        currentJuice = Mathf.Clamp(currentJuice + juiceDelta, 0f, maxJuice);
+        canJump = true;
+        UpdateJuiceUI();
+    }
+
     public void Die(HazardType hazardType)
     {
         if (isDead) return;
