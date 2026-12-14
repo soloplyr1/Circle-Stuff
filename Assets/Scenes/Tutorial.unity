@@ -1247,54 +1247,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EndlessLava
   player: {fileID: 755960818}
   lavaY: -6.5
---- !u!1 &871504098
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 871504100}
-  - component: {fileID: 871504099}
-  m_Layer: 0
-  m_Name: BossSpawner (1)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &871504099
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 871504098}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9485259e242430740bbccb3ae8ba1019, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BossSpawner
-  player: {fileID: 0}
-  scoreToSpawn: 150
-  spawnOffset: {x: 14, y: 4}
-  minSpawnY: 3
---- !u!4 &871504100
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 871504098}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 12.96775, y: -14.147312, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 1890183216}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1040344323
 GameObject:
   m_ObjectHideFlags: 0
@@ -1379,7 +1331,6 @@ MonoBehaviour:
   player: {fileID: 755960819}
   portalPrefab: {fileID: 7369901161396607495, guid: bfbca98135acb8d48ad29d5e23d205d2, type: 3}
   pointerArrow: {fileID: 193861956}
-  targetScore: 1000
   minSpawnDistance: 10
   maxSpawnDistance: 15
   minPortalY: 4
@@ -1401,8 +1352,8 @@ MonoBehaviour:
   purpleSpherePrefab: {fileID: 1464225492941033283, guid: f566a7d71f0695744aaa6d3a2494c4f8, type: 3}
   greenSpikePrefab: {fileID: 8808823846535292621, guid: 16271c0d2026a4b429e21b793ea2e7fd, type: 3}
   blackHolePrefab: {fileID: 6655843933168757525, guid: 43babe8161f8a104681ad63dc6c69d3f, type: 3}
-  chunkSize: 14
-  baseEnemiesPerChunk: 5
+  chunkSize: 16
+  baseEnemiesPerChunk: 6
   spawnMarginScreens: 0.85
   despawnMarginScreens: 2
   maxChunksPerFrame: 6
@@ -1543,6 +1494,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1890183216}
+  - component: {fileID: 1890183217}
   m_Layer: 0
   m_Name: BossSpawner
   m_TagString: Untagged
@@ -1562,10 +1514,25 @@ Transform:
   m_LocalPosition: {x: -4.2, y: 34.4, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 871504100}
+  m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1890183217
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1890183215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9485259e242430740bbccb3ae8ba1019, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BossSpawner
+  player: {fileID: 755960819}
+  scoreToSpawn: 150
+  spawnOffset: {x: 14, y: 4}
+  minSpawnY: 3
 --- !u!1001 &1796428520823712944
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1622,6 +1589,10 @@ PrefabInstance:
       propertyPath: deathUI
       value: 
       objectReference: {fileID: 678928217}
+    - target: {fileID: 9112115561636990327, guid: d9eea7d2c423bb2479c27f2da0268a81, type: 3}
+      propertyPath: dotPrefab
+      value: 
+      objectReference: {fileID: 8192484400232512624, guid: b7aefbe07c2d15b48a94d5107246f9be, type: 3}
     - target: {fileID: 9112115561636990327, guid: d9eea7d2c423bb2479c27f2da0268a81, type: 3}
       propertyPath: scoreText
       value: 

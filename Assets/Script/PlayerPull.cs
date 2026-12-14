@@ -11,6 +11,14 @@ public class PlayerPull : MonoBehaviour
     public float maxPullDistance = 4f;
     public float dragSensitivity = 100f;
 
+    [Header("Trajektori Titik Putih")]
+    public GameObject dotPrefab;
+    public int trajectoryDotCount = 15;     // Jumlah titik sepanjang lintasan
+    public float dotTimeSpacing = 0.06f;    // Jeda waktu simulasi antar titik (makin besar makin panjang)
+    public float dotStartScale = 0.25f;     // Ukuran titik dekat player
+    public float dotEndScale = 0.08f;       // Ukuran titik di ujung lintasan
+    public Color dotColor = Color.white;
+
     [Header("Slow Motion & Juice / Stamina Bar")]
     public float slowMoScale = 0.15f;
     public float maxJuice = 100f;
@@ -39,6 +47,10 @@ public class PlayerPull : MonoBehaviour
     private Rigidbody2D rb;
     private LineRenderer aimLine;
 
+    private GameObject trajectoryContainer;
+    private Transform[] trajectoryDots;
+    private SpriteRenderer[] trajectoryRenderers;
+
     private bool isDragging = false;
     private bool isGrounded = false;
     private bool canJump = true;
@@ -66,9 +78,10 @@ public class PlayerPull : MonoBehaviour
 
         if (aimLine != null)
         {
-            aimLine.positionCount = 2;
             aimLine.enabled = false;
         }
+
+        InitTrajectoryDots();
 
         if (juiceSlider != null)
         {
@@ -88,6 +101,14 @@ public class PlayerPull : MonoBehaviour
         }
 
         UpdateScoreUI();
+    }
+
+    void OnDestroy()
+    {
+        if (trajectoryContainer != null)
+        {
+            Destroy(trajectoryContainer);
+        }
     }
 
     void Update()
@@ -157,8 +178,6 @@ public class PlayerPull : MonoBehaviour
         Time.fixedDeltaTime = defaultFixedDeltaTime * Time.timeScale;
 
         AudioManager.Instance?.SetSlowMotionAudio(true);
-
-        if (aimLine != null) aimLine.enabled = true;
     }
 
     void ContinueDrag()
@@ -166,12 +185,7 @@ public class PlayerPull : MonoBehaviour
         currentJuice -= aimDrainRate * Time.unscaledDeltaTime;
 
         Vector2 clampedVector = GetPullVector();
-
-        if (aimLine != null)
-        {
-            aimLine.SetPosition(0, transform.position);
-            aimLine.SetPosition(1, (Vector2)transform.position + clampedVector);
-        }
+        UpdateTrajectory(clampedVector);
     }
 
     void ReleaseDrag()
@@ -248,7 +262,75 @@ public class PlayerPull : MonoBehaviour
 
         AudioManager.Instance?.SetSlowMotionAudio(false);
 
-        if (aimLine != null) aimLine.enabled = false;
+        SetTrajectoryVisible(false);
+    }
+
+    void InitTrajectoryDots()
+    {
+        if (dotPrefab == null || trajectoryDotCount <= 0) return;
+
+        trajectoryContainer = new GameObject("TrajectoryDots");
+        trajectoryDots = new Transform[trajectoryDotCount];
+        trajectoryRenderers = new SpriteRenderer[trajectoryDotCount];
+
+        for (int i = 0; i < trajectoryDotCount; i++)
+        {
+            GameObject dot = Instantiate(dotPrefab, trajectoryContainer.transform);
+            trajectoryDots[i] = dot.transform;
+            trajectoryRenderers[i] = dot.GetComponent<SpriteRenderer>();
+
+            // Ukuran dan transparansi mengecil halus dari pangkal ke ujung
+            float ratio = trajectoryDotCount > 1 ? (float)i / (trajectoryDotCount - 1) : 0f;
+            float scale = Mathf.Lerp(dotStartScale, dotEndScale, ratio);
+            trajectoryDots[i].localScale = Vector3.one * scale;
+
+            if (trajectoryRenderers[i] != null)
+            {
+                Color c = dotColor;
+                c.a = Mathf.Lerp(1f, 0.15f, ratio);
+                trajectoryRenderers[i].color = c;
+            }
+
+            dot.SetActive(false);
+        }
+    }
+
+    void UpdateTrajectory(Vector2 pullVector)
+    {
+        if (trajectoryDots == null) return;
+
+        // Sembunyikan titik jika tarikan masih terlalu pendek untuk meluncur
+        if (pullVector.magnitude <= 0.2f)
+        {
+            SetTrajectoryVisible(false);
+            return;
+        }
+
+        Vector2 startPos = transform.position;
+        Vector2 launchVelocity = pullVector * launchPower;
+        Vector2 gravity = Physics2D.gravity * rb.gravityScale;
+
+        for (int i = 0; i < trajectoryDots.Length; i++)
+        {
+            float t = (i + 1) * dotTimeSpacing;
+            Vector2 pointPos = startPos + (launchVelocity * t) + (0.5f * gravity * t * t);
+
+            trajectoryDots[i].position = pointPos;
+            trajectoryDots[i].gameObject.SetActive(true);
+        }
+    }
+
+    void SetTrajectoryVisible(bool visible)
+    {
+        if (trajectoryDots == null) return;
+
+        for (int i = 0; i < trajectoryDots.Length; i++)
+        {
+            if (trajectoryDots[i] != null)
+            {
+                trajectoryDots[i].gameObject.SetActive(visible);
+            }
+        }
     }
 
     public void OnHitTarget(int points, float juiceReward, float upwardBoost)
