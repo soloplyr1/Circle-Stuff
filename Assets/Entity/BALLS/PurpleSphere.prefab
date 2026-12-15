@@ -142,7 +142,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 968eccf0a8362df42ae189d039a494a4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PurpleBall
-  pointValue: 100
+  pointValue: 75
   juiceReward: 35
   randomBoostSpeed: 18
   hitParticlePrefab: {fileID: 7887241942296010504, guid: 116eed102524d4f42bb73862801fa4c3, type: 3}

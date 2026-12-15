@@ -142,7 +142,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f69bec3202f832b45bc7baeadd54bb46, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TargetBall
-  pointValue: 100
+  pointValue: 50
   juiceReward: 35
   upwardBoost: 7
   hitParticlePrefab: {fileID: 8030306735858550823, guid: 6727f30967543434483b47b8e7cc5289, type: 3}

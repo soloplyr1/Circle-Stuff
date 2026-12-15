@@ -1810,7 +1810,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossSpawner
   player: {fileID: 755960819}
-  scoreToSpawn: 150
+  scoreToSpawn: 500
   spawnOffset: {x: 14, y: 4}
   minSpawnY: 3
 --- !u!1001 &1796428520823712944
@@ -1874,6 +1874,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 678928217}
     - target: {fileID: 9112115561636990327, guid: d9eea7d2c423bb2479c27f2da0268a81, type: 3}
+      propertyPath: maxJuice
+      value: 150
+      objectReference: {fileID: 0}
+    - target: {fileID: 9112115561636990327, guid: d9eea7d2c423bb2479c27f2da0268a81, type: 3}
       propertyPath: comboText
       value: 
       objectReference: {fileID: 607184397}
@@ -1889,6 +1893,10 @@ PrefabInstance:
       propertyPath: juiceSlider
       value: 
       objectReference: {fileID: 820599922}
+    - target: {fileID: 9112115561636990327, guid: d9eea7d2c423bb2479c27f2da0268a81, type: 3}
+      propertyPath: currentJuice
+      value: 150
+      objectReference: {fileID: 0}
     - target: {fileID: 9112115561636990327, guid: d9eea7d2c423bb2479c27f2da0268a81, type: 3}
       propertyPath: floatingScorePrefab
       value: 
